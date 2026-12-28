@@ -62,6 +62,7 @@ data class UiState(
 
 class CaptureController(private val app: Application) {
     private val viewModelScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val rewrite = RewriteManager(app, viewModelScope)
     private val nativeBinary = File(app.applicationInfo.nativeLibraryDir, "libecapture.so").absolutePath
     private val compatBinary = File(app.applicationInfo.nativeLibraryDir, "libutapcompat.so").absolutePath
     private val prefs = app.getSharedPreferences("utap", 0)
@@ -811,6 +812,7 @@ class CaptureViewModel(app: Application) : AndroidViewModel(app) {
     internal var pendingExport: PendingExport? = null
     private val controller = (app as UTapApplication).capture
     val state = controller.state
+    val rewrite = controller.rewrite
     fun saveConfig(config: CaptureConfig) = controller.saveConfig(config)
     fun selectApp(packageName: String, label: String) = controller.selectApp(packageName, label)
     fun setThemeMode(mode: ThemeMode) = controller.setThemeMode(mode)

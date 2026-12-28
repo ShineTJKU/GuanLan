@@ -37,6 +37,10 @@ jobs:
         working-directory: native/utap-compat
         run: CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o ../../app/src/main/jniLibs/arm64-v8a/libutapcompat.so .
 
+      - name: Build arm64 local CA rewrite proxy
+        working-directory: native/utap-mitm
+        run: CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o ../../app/src/main/jniLibs/arm64-v8a/libutapmitm.so .
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 

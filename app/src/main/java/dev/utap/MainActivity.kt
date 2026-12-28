@@ -165,6 +165,7 @@ private val destinations = listOf(
     Destination("分析", Icons.Filled.Analytics, Icons.Outlined.Analytics),
     Destination("工具", Icons.Filled.DataObject, Icons.Outlined.DataObject),
     Destination("设置", Icons.Filled.Tune, Icons.Outlined.Tune),
+    Destination("改包", Icons.Filled.Edit, Icons.Outlined.Edit),
 )
 
 @Composable private fun BrandMark() {
@@ -531,14 +532,14 @@ private val destinations = listOf(
                 TopAppBar(
                     title = {
                         if (page == 0) TargetAppPill(state.config, targetLocked) { appPicker = true }
-                        else Text("uTap", style = MaterialTheme.typography.titleLarge)
+                        else Text(if (page == 4) "实时改包" else "uTap", style = MaterialTheme.typography.titleLarge)
                     },
                     navigationIcon = { BrandMark() },
                     modifier = Modifier.padding(horizontal = margin - 4.dp),
                     windowInsets = WindowInsets(0, 0, 0, 0),
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.surface),
                     actions = {
-                        if (page != 0) IconButton(onClick = { composeRequest = true }) {
+                        if (page != 0 && page != 4) IconButton(onClick = { composeRequest = true }) {
                             Icon(Icons.AutoMirrored.Outlined.Send, "新建 OkHttp 请求", Modifier.requiredSize(22.dp))
                         }
                         if (page == 0) IconButton(onClick = { showHistory = true }) {
@@ -663,12 +664,13 @@ private val destinations = listOf(
                                     page = 0
                                 }
                                 2 -> ToolsScreen(wide = wide)
-                                else -> SettingsScreen(
+                                3 -> SettingsScreen(
                                     state, vm, wide = wide,
                                     onOpenBlockRules = { showBlockRules = true },
                                     onOpenCryptoRules = { showCryptoRules = true },
                                     onOpenWebInspector = { showWebInspector = true },
                                 )
+                                else -> RewriteScreen(state, vm.rewrite, wide = wide, onToast = onToast)
                             }
                         }
                     }
