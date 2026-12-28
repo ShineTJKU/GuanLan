@@ -78,9 +78,9 @@ jobs:
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/uTap-${TAG}-arm64-release.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/uTap-${TAG}-arm64-debug.apk"
-          (cd dist && sha256sum uTap-*.apk > SHA256SUMS.txt)
+          cp app/build/outputs/apk/release/app-release.apk "dist/GuanLan-${TAG}-arm64-release.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/GuanLan-${TAG}-arm64-debug.apk"
+          (cd dist && sha256sum GuanLan-*.apk > SHA256SUMS.txt)
           ls -lh dist/
 
       - name: Publish GitHub Release
@@ -92,6 +92,6 @@ jobs:
             gh release upload "$TAG" dist/* --clobber
           else
             gh release create "$TAG" dist/* \
-              --title "uTap ${TAG}" \
+              --title "GuanLan ${TAG}" \
               --generate-notes
           fi
