@@ -1,10 +1,10 @@
-# GuanLan Rewrite 实时改包（A 方案）图文教程
+# GuanLan 实时改包（A 方案）图文教程
 
 本教程对应本仓库新增的底部导航 **「改包」** 页面，在当前测试机
 Xiaomi Mi 10（`umi`，Android 13 / API 33，Linux 4.19.157 arm64，Magisk 31.1）
 上完成过端到端验证。
 
-> 验证构建：GuanLan 0.8.0 / commit `f3482ae`（GuanLan 0.8.0，CI run
+> 验证构建：GuanLan 0.8.0 / commit `f3482ae`（CI run
 > [`52274095011`](https://github.com/ShineTJKU/GuanLan/actions/runs/52274095011)）。
 > 下文截图全部来自这台 Mi 10 上安装该 CI Release APK 后的实际操作。
 
