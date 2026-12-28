@@ -1,16 +1,16 @@
 {
   "running": false,
   "pid": 0,
-  "startedAt": 1798450080512,
+  "startedAt": 1798454157462,
   "port": 15001,
-  "uids": [
-    "<目标应用 UID，已脱敏>",
-    "<uTap UID，已脱敏>"
-  ],
   "requests": 1,
   "rewrites": 1,
   "interceptHosts": [
     "example.com"
   ],
-  "lastError": ""
+  "lastError": "",
+  "uids": [
+    "<目标应用 UID，已脱敏>",
+    "<GuanLan UID，已脱敏>"
+  ]
 }

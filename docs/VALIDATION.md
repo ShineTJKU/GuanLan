@@ -300,3 +300,50 @@ Magisk 31.1。目标应用 UID 已脱敏；uTap UID 每次完整卸载重装会�
 - 验证后在 UI 中关闭协同开关并移除 `adb forward`，手机端无监听中的 8899
   服务（仅剩 TIME_WAIT 连接）；抓包也通过 UI 停止，遗留的旧版本 root helper
   进程已清理。
+
+## 2026-12-28 · GuanLan 0.8.0 品牌 / 图标更新与隐私脱敏验证
+
+### 变更范围
+- 项目与 GitHub 仓库更名为 **GuanLan（观澜）**；Android 应用显示名改为
+  `GuanLan`，`versionCode=10`、`versionName=0.8.0`；`applicationId` 保持
+  `dev.utap` 不变，以避免破坏数据/root 路径与升级兼容性。
+- 新增自适应图标、单色主题图标、旧版回退图标与应用内白色标记：深海军蓝底 +
+  镜头圆环 + 双层青色波纹 + 金色观察点；删除原先按系统壁纸取色的 v31 覆盖，
+  保证各版本图标一致。
+- 应用内主标题/通知实况/改包提示/示例规则替换文案/Web Inspector 品牌与标题
+  同步改为 GuanLan；HAR 导出 creator 更新为 GuanLan，并能兼容导入旧 uTap HAR；
+  Replay 默认 User-Agent 更新为 GuanLan-Replay。协议头 `X-uTap-Token` 为兼容
+  既有客户端暂保留原名。
+- 顶部 README 重写为优势导向，并在 GitHub About 中列出核心优势。
+
+### 构建与真机验证
+- 代码 commit `f3482ae`，CI run
+  [`52274095011`](https://github.com/ShineTJKU/GuanLan/actions/runs/52274095011)
+  通过代理/兼容桥构建、JUnit、lint、Debug/Release APK 打包与 artifact 上传。
+- 在 Mi 10 上完整卸载旧签名包后安装 0.8.0 Release APK（UID 10277）；
+  Magisk policy 为 `policy=2, logging=1, notification=0`，未重新开启超级用户
+  提示。MIUI「应用信息」页显示 **GuanLan / 版本 0.8.0** 与新图标，见
+  [docs/images/branding/guanlan-app-info.png](images/branding/guanlan-app-info.png)。
+- 在该构建上重新完成实时改包端到端验证：通过 UI 安装系统 CA（指纹
+  `09:6D:59:B6:66:AD:6D:48`，告警 zygote 进程挂载成功）→ 重启 GuanLan →
+  添加示例规则（`Example Domain` → `GuanLan 实时改包成功`）→ 启动改包 →
+  发送 `https://example.com/` 测试请求，返回 **HTTP 200** 且响应标题实际变为
+  `GuanLan 实时改包成功`；UI 计数 **已处理 1 个请求 · 已改写 1 次**。随后停止
+  代理，`iptables` 恢复为仅系统链、无 `libutapmitm.so` 进程，状态文件为
+  `running=false, pid=0`（保留计数）。
+- 同一构建上重新验证电脑大屏协同：`/health` → `200 {"ok":true,"app":"GuanLan"}`；
+  无口令 `/` → `401`，登录页标题为「GuanLan 电脑协同面板」；带口令页面 →
+  `200`、`GuanLan Inspector`（15681 bytes）；`/api/status` 与
+  `/api/packets?limit=800` 正常返回（126 条 / 247082 B），Edge 无头浏览器渲染
+  126 条记录后截图；关闭协同并移除 `adb forward`，无监听残留。测试 PC 在此
+  次网络环境（手机 4G）同样无法直连局域网地址，仍以 USB `adb forward` 路线
+  验证通过。
+
+### 隐私脱敏
+- 公开截图 `docs/images/realtime-rewrite/{01,04,06}-*.png` 中状态卡的目标应用
+  行已用马赛克覆盖；`docs/images/web-inspector/web-dashboard.png` 中目标应用
+  名称与内部接口域名已打码。
+- README、教程、验证记录与证据 JSON 中的目标应用名称、包名、目标 UID 及内部
+  域名均已移除/替换为占位描述；完整原始证据仅保存在本地，不提交。
+- **历史提示**：本次脱敏覆盖当前 `main` 的最新文件；更早的 Git 提交中仍可能
+  保留脱敏前的文件版本。如需彻底清除历史，需要重写仓库历史并强制推送。

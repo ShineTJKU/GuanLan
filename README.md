@@ -9,7 +9,7 @@
 **旧内核也能抓包、改包的 Android Root 网络调试工具** —— 基于
 [uTap](https://github.com/zhengziyi0117/utap) 二开（非镜像仓库），一个 App
 同时提供免证书 eBPF 抓包、Linux 4.19 arm64 兼容采集、系统 CA + 本地透明代理的
-实时改包 UI，以及电脑大屏协同。
+实时改包 UI，以及电脑大屏协同。当前版本 **0.8.0** 已换用新图标与 GuanLan 品牌。
 
 ### 为什么是 GuanLan（我们的优势）
 

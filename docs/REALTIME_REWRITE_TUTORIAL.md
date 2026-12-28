@@ -4,8 +4,8 @@
 Xiaomi Mi 10（`umi`，Android 13 / API 33，Linux 4.19.157 arm64，Magisk 31.1）
 上完成过端到端验证。
 
-> 验证构建：commit `b0e4d84`（CI run
-> [`52264725051`](https://github.com/ShineTJKU/GuanLan/actions/runs/52264725051)）。
+> 验证构建：GuanLan 0.8.0 / commit `f3482ae`（GuanLan 0.8.0，CI run
+> [`52274095011`](https://github.com/ShineTJKU/GuanLan/actions/runs/52274095011)）。
 > 下文截图全部来自这台 Mi 10 上安装该 CI Release APK 后的实际操作。
 
 ## 1. 先理解它做什么、不做什么
