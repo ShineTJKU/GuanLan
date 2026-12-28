@@ -6,6 +6,10 @@
   <img alt="Android 9+ arm64 Root" src="https://img.shields.io/badge/Android-9%2B%20%C2%B7%20arm64%20%C2%B7%20Root-2463D4">
 </p>
 
+<p align="center">
+  <img src="docs/images/branding/guanlan-icon-preview.png" width="430" alt="GuanLan（观澜）图标预览">
+</p>
+
 **旧内核也能抓包、改包的 Android Root 网络调试工具** —— 基于
 [uTap](https://github.com/zhengziyi0117/utap) 二开（非镜像仓库），一个 App
 同时提供免证书 eBPF 抓包、Linux 4.19 arm64 兼容采集、系统 CA + 本地透明代理的

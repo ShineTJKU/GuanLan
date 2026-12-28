@@ -325,7 +325,7 @@ Magisk 31.1。目标应用 UID 已脱敏；uTap UID 每次完整卸载重装会�
   提示。MIUI「应用信息」页显示 **GuanLan / 版本 0.8.0** 与新图标，见
   [docs/images/branding/guanlan-app-info.png](images/branding/guanlan-app-info.png)。
 - 在该构建上重新完成实时改包端到端验证：通过 UI 安装系统 CA（指纹
-  `09:6D:59:B6:66:AD:6D:48`，告警 zygote 进程挂载成功）→ 重启 GuanLan →
+  `09:6D:59:B6:66:AD:6D:48`，三个 zygote 进程均挂载成功）→ 重启 GuanLan →
   添加示例规则（`Example Domain` → `GuanLan 实时改包成功`）→ 启动改包 →
   发送 `https://example.com/` 测试请求，返回 **HTTP 200** 且响应标题实际变为
   `GuanLan 实时改包成功`；UI 计数 **已处理 1 个请求 · 已改写 1 次**。随后停止
