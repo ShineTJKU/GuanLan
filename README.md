@@ -1,20 +1,44 @@
-# uTap Rewrite
+# GuanLan（观澜）
 
 <p>
-  <a href="https://github.com/ShineTJKU/utap-rewrite/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ShineTJKU/utap-rewrite/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/ShineTJKU/utap-rewrite/releases"><img alt="Release" src="https://img.shields.io/github/v/release/ShineTJKU/utap-rewrite?label=release"></a>
+  <a href="https://github.com/ShineTJKU/GuanLan/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ShineTJKU/GuanLan/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/ShineTJKU/GuanLan/releases"><img alt="Release" src="https://img.shields.io/github/v/release/ShineTJKU/GuanLan?label=release"></a>
   <img alt="Android 9+ arm64 Root" src="https://img.shields.io/badge/Android-9%2B%20%C2%B7%20arm64%20%C2%B7%20Root-2463D4">
 </p>
 
-**Android 原生 Root eBPF 免证书 TLS 抓包工具**（uprobe + Tap）。
+**旧内核也能抓包、改包的 Android Root 网络调试工具** —— 基于
+[uTap](https://github.com/zhengziyi0117/utap) 二开（非镜像仓库），一个 App
+同时提供免证书 eBPF 抓包、Linux 4.19 arm64 兼容采集、系统 CA + 本地透明代理的
+实时改包 UI，以及电脑大屏协同。
+
+### 为什么是 GuanLan（我们的优势）
+
+- **旧手机不用换**：为 Linux 4.19 arm64 做了专门的兼容采集路径，内核低于 5.5
+  也能抓到 TLS 明文；已在 Xiaomi Mi 10（Android 13 / Linux 4.19.157 / Magisk 31.1）
+  真机验证。不必为了抓包去换新设备或折腾内核。
+- **抓包与改包一体化**：在同一个 App 内完成“看到明文 → 配置规则 → 实时改写 →
+  一键测试”，不必把流量导出到电脑代理工具，也不用记 iptables 命令。
+- **改包开箱即用、可控可恢复**：内置系统 CA 安装/移除、规则增删改与启停、代理
+  启停、请求/改写计数、日志和测试请求 UI。只对规则命中的域名做 TLS 终结，其余
+  HTTPS 原样透传；停止代理自动清理 iptables，重启手机后 CA 挂载自动失效。
+- **电脑大屏协同**：内置零依赖、带口令保护的 Web Inspector；`adb forward` 后
+  即可在电脑浏览器实时看包、搜索、导出 HAR。本机已实测浏览器渲染 129 条真实记录。
+- **真机验证，不画饼**：CI 单测/lint/打包 + Mi 10 端到端实测。真实请求
+  `https://example.com/` 返回 HTTP 200 且响应标题被改写为
+  `GuanLan 实时改包成功`，计数 `requests=1, rewrites=1`；验证记录、截图与限制
+  全部公开在 [docs/VALIDATION.md](docs/VALIDATION.md) 和
+  [图文教程](docs/REALTIME_REWRITE_TUTORIAL.md)。
+- **继承 uTap 的完整抓包体验**：免证书 eBPF 抓包、HTTP/1.1 与 HTTP/2 重组、
+  多类型解码预览、筛选、编辑重发、HAR 1.2 导出和本地工具箱继续保留。
+- **许可证清晰**：本二开仓库按 **MIT + NO CLAUDE License（MITNC-1.0）** 发布；
+  除 Anthropic 等 Excluded Party 外保留 MIT 风格权利，详见 [LICENSE](LICENSE)，
+  上游来源与授权注意事项见 [NOTICE.md](NOTICE.md)。
+
+> 说明：**抓包侧**继续免证书；**实时改包**走 A 方案（系统 CA + 本地透明代理），
+> 仅支持 HTTP/1.1 正文、命中域名 SSL Pinning 会失败、IPv6 不重定向，详见下方
+> 限制与教程。这是为了在当前 4.19 设备上立刻可用而做的取舍。
 
 无需安装系统 CA 证书、不占用 VPN 槽位（不与代理软件冲突）、不向目标进程注入 Frida，在手机端直接捕获应用 TLS 明文流量，完成筛选、解码、编辑重发，并支持一键联动电脑浏览器大屏分析。
-
-**uTap Rewrite** 是 [zhengziyi0117/utap](https://github.com/zhengziyi0117/utap) 的
-二开版（非镜像仓库），新增 **Linux 4.19 arm64 兼容采集** 与 **实时改包（A 方案：系统 CA
-+ 本地透明代理 + 规则改写）**，并已在实际设备上完成真机验证。本 fork 按
-**MIT + NO CLAUDE License (MITNC-1.0)** 发布，详见 [LICENSE](LICENSE) 与
-[NOTICE.md](NOTICE.md)。
 
 ---
 
@@ -26,7 +50,9 @@
 * **进程注入模式（Frida）**：需要向目标 App 注入动态库，容易触发反调试或风控闪退，且以命令行为主。
 * **纯命令行 eBPF 工具（eCapture CLI）**：免证书能力很强，但在手机端需要手敲命令、找 `.so` 路径、做 `adb forward`，缺少顺手的移动端交互。
 
-**uTap** 将 **eBPF 旁路采集** 与 **移动端原生抓包体验 + 电脑大屏协同** 结合在一起：选定 App、点击开始即可抓包，既保留无侵入免证书的优势，又有接近 Reqable / DevTools 的日常使用体验。
+**GuanLan** 在 uTap 的 **eBPF 旁路采集** 与 **移动端原生抓包体验 + 电脑大屏协同**
+之上，补齐旧内核兼容与 UI 化实时改包：选定 App、点击开始即可抓包，既保留无侵入
+免证书的优势，也有接近 Reqable / DevTools 的日常使用体验。
 
 ---
 
@@ -87,15 +113,15 @@
 ## 快速开始
 
 ### 1. 下载安装
-从 [本 fork 的 GitHub Releases](https://github.com/ShineTJKU/utap-rewrite/releases) 下载最新 `uTap-*-arm64-release.apk` 安装到已 Root（KernelSU / Magisk / APatch）的 `arm64` Android 9+ 设备。
+从 [本 fork 的 GitHub Releases](https://github.com/ShineTJKU/GuanLan/releases) 下载最新 `GuanLan-*-arm64-release.apk` 安装到已 Root（KernelSU / Magisk / APatch）的 `arm64` Android 9+ 设备。
 
 ### 2. 开始抓包
-1. 打开 **uTap**，授予 Root 与通知权限。
+1. 打开 **GuanLan**，授予 Root 与通知权限。
 2. 点击顶部应用胶囊选择目标应用，点击 **开始**。
-3. 探针就绪后（若开启自动冷重启）会自动重新打开目标应用；正常操作即可在 uTap 列表查看明文请求。
+3. 探针就绪后（若开启自动冷重启）会自动重新打开目标应用；正常操作即可在 GuanLan 列表查看明文请求。
 4. 如需在电脑大屏分析，点击顶部电脑图标开启 **电脑大屏协同**，在电脑浏览器打开局域网链接或执行提示中的 `adb forward` 命令即可。
 
-> 实时改包请确认 CA 安装后已重启 uTap 与目标应用，详见
+> 实时改包请确认 CA 安装后已重启 GuanLan 与目标应用，详见
 > [docs/REALTIME_REWRITE_TUTORIAL.md](docs/REALTIME_REWRITE_TUTORIAL.md)。
 
 ---

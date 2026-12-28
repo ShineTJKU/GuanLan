@@ -61,7 +61,7 @@ private fun sampleRule() = RewriteRule(
     host = "example.com",
     direction = "response",
     find = "Example Domain",
-    replace = "uTap 实时改包成功",
+    replace = "GuanLan 实时改包成功",
 )
 
 @Composable
@@ -278,10 +278,10 @@ private fun RewriteStatusCard(
                 Text("请先在「抓包」页顶部选择目标应用。", style = MaterialTheme.typography.bodySmall, color = colors.error)
             }
             if (!rw.caInstalled) {
-                Text("首次使用：安装系统 CA → 重启 uTap 和目标应用 → 回到此处启动改包。", style = MaterialTheme.typography.bodySmall,
+                Text("首次使用：安装系统 CA → 重启 GuanLan 和目标应用 → 回到此处启动改包。", style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant)
             } else {
-                Text("刚安装/移除证书后，需要重启 uTap 与目标应用才会生效。", style = MaterialTheme.typography.bodySmall,
+                Text("刚安装/移除证书后，需要重启 GuanLan 与目标应用才会生效。", style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant)
             }
             if (rw.lastError.isNotBlank()) {
@@ -315,7 +315,7 @@ private fun RewriteTestCard(
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("测试改包", style = MaterialTheme.typography.titleMedium)
             Text(
-                "从 uTap 自己发一条 HTTPS 请求。规则命中该域名时，返回内容会经过代理改写；需要先重启 uTap 让系统 CA 生效。",
+                "从 GuanLan 自己发一条 HTTPS 请求。规则命中该域名时，返回内容会经过代理改写；需要先重启 GuanLan 让系统 CA 生效。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -388,7 +388,7 @@ private fun RewriteNotesCard() {
                 "• 这是 A 方案：使用本地 CA 解密 HTTP/1.1，会失去「免证书」特性；仅规则命中的域名会被拦截。\n" +
                     "• SSL Pinning 应用在命中域名上会握手失败；把这类域名从规则中移除即可恢复直通。\n" +
                     "• 当前版本客户端仅协商 HTTP/1.1；HTTP/2、QUIC、WebSocket、gRPC 不做正文改写（QUIC 会被阻断以回退 TCP）。\n" +
-                    "• 不支持 IPv6 透明重定向；停止改包会清理 iptables，退出 uTap 时代理也会自动清理。\n" +
+                    "• 不支持 IPv6 透明重定向；停止改包会清理 iptables，退出 GuanLan 时代理也会自动清理。\n" +
                     "• 系统 CA 仅注入当前开机的 zygote；重启后需要重新安装。不要在公共/非受控设备上长期保留此 CA。",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -174,7 +174,7 @@ class PacketReplayTest {
         assertEquals("", PacketReplay.fromPacket(captured.copy(host = "")).url)
         val target = "https://example.test:8443/x?y=1"
         assertEquals(target, PacketReplay.fromPacket(captured.copy(host = "未知目标", path = target)).url)
-        assertEquals(ReplayRequest("GET", "https://", "User-Agent: uTap-Replay\nAccept: */*", ""), PacketReplay.blank())
+        assertEquals(ReplayRequest("GET", "https://", "User-Agent: GuanLan-Replay\nAccept: */*", ""), PacketReplay.blank())
     }
 
     @Test fun followsRedirectsOnlyWhenEnabledAndAppliesProtocolToSharedClient() = runBlocking {

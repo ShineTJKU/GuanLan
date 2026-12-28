@@ -15,7 +15,8 @@ object HarImporter {
             root.has("log") -> {
                 val log = root.getJSONObject("log")
                 val entries = log.getJSONArray("entries")
-                val utap = log.optJSONObject("creator")?.optString("name") == "uTap"
+                val creator = log.optJSONObject("creator")?.optString("name")
+                val utap = creator == "uTap" || creator == "GuanLan"
                 List(entries.length()) { i ->
                     try {
                         fromEntry(entries.getJSONObject(i), Math.addExact(idStart, i.toLong()), utap)
@@ -28,7 +29,7 @@ object HarImporter {
             root.has("favorites") -> root.getJSONArray("favorites").mapObjects {
                 PacketJsonCodec.decode(it.getJSONObject("packet"))
             }
-            else -> error("不支持的文件格式，请选择 HAR、uTap 报文或收藏 JSON")
+            else -> error("不支持的文件格式，请选择 HAR、GuanLan 报文或收藏 JSON")
         }
         require(packets.isNotEmpty()) { "文件中没有可导入的报文" }
         require(packets.distinctBy { it.id }.size == packets.size) { "文件包含重复的报文 ID" }

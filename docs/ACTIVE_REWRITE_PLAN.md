@@ -21,7 +21,7 @@ Android 13 / Magisk 31.1）上完成端到端验证**。使用说明见
   重启、拦截/改写计数、拦截域名、错误与日志、测试请求、规则增删改/开关。
 - 真机验证：在 UI 内安装 CA、重启 uTap、添加示例规则、启动代理并发送
   `https://example.com/`，真实返回 HTTP 200 且标题被改为
-  `uTap 实时改包成功`；状态为 `requests=1, rewrites=1`；停止后 iptables 与
+  `GuanLan 实时改包成功`；状态为 `requests=1, rewrites=1`；停止后 iptables 与
   代理进程清理干净。目标应用 UID 跳转已安装，但未改写线上车控业务。
 - 当前限制：仅 HTTP/1.1 正文改写；HTTP/2、WebSocket、gRPC 不改写；SSL
   Pinning 命中域名失败；IPv6 不重定向；CA 重启失效；并非 decerter 式免证书

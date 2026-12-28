@@ -192,7 +192,7 @@ class RewriteManager(private val app: Application, private val scope: CoroutineS
             _state.update {
                 it.copy(
                     busy = false,
-                    notice = if (code == 0) "系统 CA 已安装。请重启 uTap 和目标应用后生效。" else
+                    notice = if (code == 0) "系统 CA 已安装。请重启 GuanLan 和目标应用后生效。" else
                         "安装 CA 失败：${output.trim().takeLast(260)}",
                 )
             }
@@ -209,7 +209,7 @@ class RewriteManager(private val app: Application, private val scope: CoroutineS
             _state.update {
                 it.copy(
                     busy = false,
-                    notice = if (code == 0) "系统 CA 已移除。请重启 uTap 和目标应用后生效。" else
+                    notice = if (code == 0) "系统 CA 已移除。请重启 GuanLan 和目标应用后生效。" else
                         "移除 CA 失败：${output.trim().takeLast(260)}",
                 )
             }
@@ -219,7 +219,7 @@ class RewriteManager(private val app: Application, private val scope: CoroutineS
     fun start(targetPackage: String, targetLabel: String) {
         if (_state.value.busy || _state.value.running) return
         if (!_state.value.caInstalled) {
-            _state.update { it.copy(notice = "请先安装系统 CA（首次安装后需重启 uTap）") }
+            _state.update { it.copy(notice = "请先安装系统 CA（首次安装后需重启 GuanLan）") }
             return
         }
         if (targetPackage.isBlank()) {
@@ -367,7 +367,7 @@ class RewriteManager(private val app: Application, private val scope: CoroutineS
                     .build()
                 val request = Request.Builder()
                     .url(target)
-                    .header("User-Agent", "uTap-Rewrite-Test")
+                    .header("User-Agent", "GuanLan-Rewrite-Test")
                     .build()
                 client.newCall(request).execute().use { response ->
                     val body = response.body?.string().orEmpty()

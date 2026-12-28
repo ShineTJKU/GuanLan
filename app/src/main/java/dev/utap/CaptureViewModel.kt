@@ -769,7 +769,7 @@ class CaptureController(private val app: Application) {
             runCatching {
                 val c = java.net.URL("https://example.com/?$marker").openConnection() as javax.net.ssl.HttpsURLConnection
                 c.connectTimeout = 12000; c.readTimeout = 12000
-                c.setRequestProperty("User-Agent", "uTap/${BuildConfig.VERSION_NAME}")
+                c.setRequestProperty("User-Agent", "GuanLan/${BuildConfig.VERSION_NAME}")
                 c.setRequestProperty("Accept-Encoding", "identity")
                 try { val code = c.responseCode; c.inputStream.use { it.readBytes() }; code } finally { c.disconnect() }
             }
@@ -788,7 +788,7 @@ class CaptureController(private val app: Application) {
     }
 
     private fun encodeSessionJson(packets: List<Packet>, state: UiState, history: CaptureSessionMeta?): String = JSONObject().apply {
-        put("app", "uTap")
+        put("app", "GuanLan")
         put("version", BuildConfig.VERSION_NAME)
         put("targetPackage", history?.targetPackage ?: state.config.targetPackage)
         put("targetLabel", history?.targetLabel ?: state.config.targetLabel)

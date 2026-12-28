@@ -62,7 +62,7 @@ uTap：
 1. 使用修复版 `libapkprobes` 启动后成功挂载系统 Conscrypt 的
    `SSL_read/SSL_write/SSL_new/SSL_free/SSL_set_tlsext_host_name`，输出
    `APK_PROBES_READY`。
-2. 独立探针抓取目标应用 `com.dfmc.dfpv.sapp`（UID 10271）12 秒：373 个
+2. 独立探针抓取目标应用 目标应用（包名与 UID 已脱敏）12 秒：373 个
    TLS 事件全部带非空明文，总 JSON 日志约 610 KB；HTTP/1 请求/响应和
    HTTP/2 二进制均能被解析器识别。
 3. uTap 界面在修改后的 helper 下显示 **85 条 / 87.9 KB** 记录，包含

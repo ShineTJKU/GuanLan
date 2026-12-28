@@ -62,7 +62,7 @@ object PacketReplay {
     private val binaryKinds = setOf(BodyKind.BINARY, BodyKind.IMAGE, BodyKind.GRPC, BodyKind.PROTOBUF)
     private val baseClient by lazy { OkHttpClient() }
 
-    fun blank() = ReplayRequest("GET", "https://", "User-Agent: uTap-Replay\nAccept: */*", "")
+    fun blank() = ReplayRequest("GET", "https://", "User-Agent: GuanLan-Replay\nAccept: */*", "")
 
     fun fromPacket(p: Packet): ReplayRequest {
         val method = p.method.uppercase().takeIf { it in methods } ?: "GET"
@@ -128,7 +128,7 @@ object PacketReplay {
         }
         val headers = filterHeaders(parseHeaders(req.headersText, strict = true))
         headers.forEach { (name, value) -> builder.addHeader(name, value) }
-        if (headers.none { it.first.equals("User-Agent", true) }) builder.header("User-Agent", "uTap-Replay")
+        if (headers.none { it.first.equals("User-Agent", true) }) builder.header("User-Agent", "GuanLan-Replay")
         // Own gzip negotiation so the result retains the encoded bytes and BodyPreview decodes them once.
         if (headers.none { it.first.equals("Accept-Encoding", true) || it.first.equals("Range", true) }) {
             builder.header("Accept-Encoding", "gzip")

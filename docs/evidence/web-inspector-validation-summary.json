@@ -21,8 +21,8 @@
   "api_status_with_token": {
     "status": "RUNNING",
     "elapsed": 64,
-    "targetPackage": "com.dfmc.dfpv.sapp",
-    "targetLabel": "东风奕派",
+    "targetPackage": "<已脱敏>",
+    "targetLabel": "<已脱敏>",
     "packetCount": 127,
     "totalBytes": 254253,
     "attachedLibs": [

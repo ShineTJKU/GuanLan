@@ -10,7 +10,7 @@ import okhttp3.*
 import okio.ByteString
 
 private fun engineLabel(binary: String): String =
-    if (binary.endsWith("/libutapcompat.so")) "uTap 4.19 兼容桥" else "eCapture v2.11.0"
+    if (binary.endsWith("/libutapcompat.so")) "GuanLan 4.19 兼容桥" else "eCapture v2.11.0"
 
 class RootCapture(private val context: Context) {
     @Volatile private var process: Process? = null
@@ -34,7 +34,7 @@ class RootCapture(private val context: Context) {
         val output = StringBuilder()
         val reader = launch { p.inputStream.bufferedReader().useLines { lines -> lines.forEach { if(output.length < 8192) output.appendLine(it) } } }
         try {
-            if(!p.waitFor(25, TimeUnit.SECONDS)) error("Root 授权超时，请在 Root 管理器中允许 uTap")
+            if(!p.waitFor(25, TimeUnit.SECONDS)) error("Root 授权超时，请在 Root 管理器中允许 GuanLan")
             reader.join()
             check(output.contains("uid=0")) { "未获得 Root：$output" }
             check(output.contains("BINARY_OK")) { "采集引擎不可执行：${config.binary}" }
@@ -63,7 +63,7 @@ class RootCapture(private val context: Context) {
                 (if(config.pid.isNotBlank()) listOf("--pid", config.pid) else emptyList())
             val command = "echo \$\$ > ${quote(pidFile.absolutePath)}; exec ${args.joinToString(" ", transform = ::quote)}"
             val compat = config.binary.endsWith("/libutapcompat.so")
-            onLine(if (compat) "启动 uTap 4.19 兼容桥 · 原生 eBPF 采集 · ${config.library}"
+            onLine(if (compat) "启动 GuanLan 4.19 兼容桥 · 原生 eBPF 采集 · ${config.library}"
                 else "启动内置 eCapture v2.11.0 · ${if(nonCore) "non-CO-RE" else "CO-RE"} · ${config.library}")
             val p = try { ProcessBuilder("su", "-c", command).start() } catch(e: Exception) { keepAlive.cancel(); throw e }
             process = p

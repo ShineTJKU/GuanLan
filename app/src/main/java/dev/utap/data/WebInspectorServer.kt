@@ -51,7 +51,7 @@ class WebInspectorServer(
                 val client = try { sock.accept() } catch (_: Exception) { break }
                 pool.execute { handleClient(client) }
             }
-        }, "uTap-WebInspector").apply { isDaemon = true; start() }
+        }, "GuanLan-WebInspector").apply { isDaemon = true; start() }
         return port to tok
     }
 
@@ -79,7 +79,7 @@ class WebInspectorServer(
                 return
             }
             if (req.path == "/health") {
-                writeJson(output, 200, JSONObject().put("ok", true).put("app", "uTap").toString())
+                writeJson(output, 200, JSONObject().put("ok", true).put("app", "GuanLan").toString())
                 return
             }
             if (providedToken.isEmpty() || providedToken != token) {
@@ -407,7 +407,7 @@ class WebInspectorServer(
 
         private const val LOGIN_HTML = """<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>uTap Web Inspector</title>
+<title>GuanLan Web Inspector</title>
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f141c;color:#e5eaf3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .card{background:#171e29;border:1px solid #283244;border-radius:16px;padding:28px;width:min(380px,90vw);box-shadow:0 20px 50px rgba(0,0,0,.35)}
@@ -415,7 +415,7 @@ h1{margin:0 0 8px;font-size:20px}p{margin:0 0 18px;color:#93a1b8;font-size:13px;
 input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #334157;background:#0f141c;color:#fff;font-size:15px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
 button{width:100%;padding:10px;border:0;border-radius:10px;background:#3b82f6;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
 button:hover{background:#2563eb}
-</style></head><body><div class="card"><h1>uTap 电脑协同面板</h1>
+</style></head><body><div class="card"><h1>GuanLan 电脑协同面板</h1>
 <p>请输入手机端显示的 6 位访问口令以查看实时抓包流量。</p>
 <form onsubmit="event.preventDefault();location.href='/?token='+encodeURIComponent(document.getElementById('t').value.trim().toUpperCase())">
 <input id="t" placeholder="6 位访问口令" autocomplete="off" autofocus required><button type="submit">进入实时面板</button></form>
@@ -423,7 +423,7 @@ button:hover{background:#2563eb}
 
         private const val INSPECTOR_HTML = """<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>uTap Web Inspector</title>
+<title>GuanLan Web Inspector</title>
 <style>
 :root{--bg:#0d1117;--panel:#151b24;--panel2:#1b2330;--border:#263042;--text:#e6edf7;--muted:#8b9bb4;--blue:#4f8cff;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px}
@@ -462,7 +462,7 @@ pre{margin:0;padding:12px;background:var(--panel);border:1px solid var(--border)
 </style></head><body>
 <div class="app">
 <header>
-  <div class="brand"><span id="dot" class="dot"></span> uTap Inspector</div>
+  <div class="brand"><span id="dot" class="dot"></span> GuanLan Inspector</div>
   <span id="statusText" style="color:var(--muted)">连接中…</span>
   <div class="spacer"></div>
   <button id="pauseBtn" onclick="togglePause()">暂停刷新</button>

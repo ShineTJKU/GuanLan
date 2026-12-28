@@ -42,7 +42,7 @@ object CaptureLiveIsland {
     data class NotificationText(val title: String, val content: String, val chip: String)
 
     fun notificationText(count: Int, totalBytes: Long, targetLabel: String, starting: Boolean): NotificationText {
-        val title = "uTap · ${targetLabel.ifBlank { "网络抓包" }}"
+        val title = "GuanLan · ${targetLabel.ifBlank { "网络抓包" }}"
         if (starting) return NotificationText(title, "正在挂载探针…", "挂载中")
         return NotificationText(title, "已捕获 $count 条 · ${formatBytes(totalBytes)}", shortChipText(count))
     }
@@ -118,7 +118,7 @@ object CaptureLiveIsland {
 
         if (Build.VERSION.SDK_INT >= 36 && open(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)) return
         if (!open(Settings.ACTION_APP_NOTIFICATION_SETTINGS)) {
-            Toast.makeText(context, "请在系统设置中打开 uTap 的通知设置", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "请在系统设置中打开 GuanLan 的通知设置", Toast.LENGTH_SHORT).show()
         }
     }
 }

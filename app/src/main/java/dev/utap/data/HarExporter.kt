@@ -136,7 +136,7 @@ object HarExporter {
             put("log", JSONObject().apply {
                 put("version", "1.2")
                 put("creator", JSONObject().apply {
-                    put("name", "uTap")
+                    put("name", "GuanLan")
                     put("version", version)
                 })
                 put("entries", entries)

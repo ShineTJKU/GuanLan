@@ -47,7 +47,7 @@ class HarExporterTest {
         val har = JSONObject(HarExporter.export(listOf(imgPacket, jsonPacket), "0.5.0"))
         val log = har.getJSONObject("log")
         assertEquals("1.2", log.getString("version"))
-        assertEquals("uTap", log.getJSONObject("creator").getString("name"))
+        assertEquals("GuanLan", log.getJSONObject("creator").getString("name"))
         val entries = log.getJSONArray("entries")
         assertEquals(2, entries.length())
 

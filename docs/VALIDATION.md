@@ -188,7 +188,7 @@ Bilibili 的后续 HPACK 动态表依赖、gRPC Protobuf 正文、跨事件分�
   `200` 响应与 HTTP/2 流；同时验证 Magisk 新 UID `10273` 策略为
   `policy=2, logging=1, notification=0`，界面未再出现超级用户提示。
 - 原生探针成功加载并挂载系统 Conscrypt 的 SSL 入口，输出
-  `APK_PROBES_READY`；目标应用 UID 10271。
+  `APK_PROBES_READY`；目标应用 UID 已脱敏。
 - 独立探针 12 秒抓取 373 个 TLS 事件，全部有非空明文，HTTP/1 与 HTTP/2
   数据可被解析；完整样本仅保留在本地，不提交敏感正文。
 - uTap 界面显示 85 条 / 87.9 KB 真实记录，包含 HTTP/1 `200` 响应、
@@ -214,12 +214,12 @@ Bilibili 的后续 HPACK 动态表依赖、gRPC Protobuf 正文、跨事件分�
 - 新增 `RewriteRuleTest` 覆盖规则编解码、非法数据丢弃与有效性校验；
   CI 新增 arm64 代理构建步骤。
 - 最终代码 commit `b0e4d84`，CI run
-  [`52264725051`](https://github.com/ShineTJKU/utap-rewrite/actions/runs/52264725051)
+  [`52264725051`](https://github.com/ShineTJKU/GuanLan/actions/runs/52264725051)
   通过代理构建、JUnit、lint、Debug/Release APK 打包与 artifact 上传。
 
 ### 真机端到端验证
 设备：Xiaomi Mi 10 `umi`，Android 13（API 33），Linux 4.19.157 aarch64，
-Magisk 31.1。目标应用 UID 10271，uTap UID 10276（每次完整卸载重装会变化）。
+Magisk 31.1。目标应用 UID 已脱敏；uTap UID 每次完整卸载重装会变化（公开版不列出具体 UID）。
 
 - 最终 CI Release APK 完整卸载后安装，`adbd` 侧确认版本 `0.7.0`；Magisk
   对新 UID 写入 `policy=2, logging=1, notification=0`，未再出现超级用户弹窗。
@@ -232,7 +232,7 @@ Magisk 31.1。目标应用 UID 10271，uTap UID 10276（每次完整卸载重装
 - 点击 **发送测试请求**，真实请求 `https://example.com/` 返回 **HTTP 200**，
   正文 `<title>` 已变为 `uTap 实时改包成功`；UI 显示
   **已处理 1 个请求 · 已改写 1 次**。同时代理状态文件为
-  `running=true, uids=[10271,10276], requests=1, rewrites=1,
+  `running=true, uids=[<目标应用 UID>,<uTap UID>], requests=1, rewrites=1,
   interceptHosts=["example.com"], lastError=""`，`iptables -t nat -S OUTPUT`
   包含对应 UID 的 `UTAP_MITM` 跳转。
 - 点击 **重启目标应用** 成功冷启动目标应用（进程 PID 变更、Activity 回到
@@ -266,7 +266,7 @@ Magisk 31.1。目标应用 UID 10271，uTap UID 10276（每次完整卸载重装
 
 ### 已知限制 / 未覆盖
 - 本次实际改写验证使用 `example.com` 与 uTap 自身测试请求（UID 10276 的
-  iptables owner 重定向 + 系统 CA 信任）；目标应用 UID 10271 的跳转已安装，
+  iptables owner 重定向 + 系统 CA 信任）；目标应用 UID 的跳转已安装，
   **未对目标应用线上车控业务做真实正文改写**，以避免影响真实业务。
 - 当前只拦截/改写 HTTP/1.1；HTTP/2、WebSocket、gRPC 不改写，QUIC 被阻断以
   回退 TCP；SSL Pinning 域名会失败；不支持 IPv6 透明重定向。
@@ -284,7 +284,7 @@ Magisk 31.1。目标应用 UID 10271，uTap UID 10276（每次完整卸载重装
   显示访问口令、端口 `8899` 与局域网地址。
 - 手机端启动真实抓包，12 秒抓到 117 条 / 237.0 KB 目标应用流量（随后增长到
   151 条 / 275.1 KB）；`/api/status` 返回 `status=RUNNING`、目标
-  `com.dfmc.dfpv.sapp`、捕获库列表与统计；`/api/packets?limit=800` 返回
+  `目标应用包名（已脱敏）`、捕获库列表与统计；`/api/packets?limit=800` 返回
   `total=127`，均为真实采集记录。
 - PC 侧执行 `adb forward tcp:8899 tcp:8899` 后：
   - `GET /health` → `200 {"ok":true,"app":"uTap"}`；

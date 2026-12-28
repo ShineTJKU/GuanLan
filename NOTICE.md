@@ -1,7 +1,8 @@
 # 来源与许可说明
 
-本仓库是 [zhengziyi0117/utap](https://github.com/zhengziyi0117/utap) 的
-fork，发布在 [ShineTJKU/utap-rewrite](https://github.com/ShineTJKU/utap-rewrite)。
+本二开项目名为 **GuanLan（观澜）**。本仓库是
+[zhengziyi0117/utap](https://github.com/zhengziyi0117/utap) 的 fork，发布在
+[ShineTJKU/GuanLan](https://github.com/ShineTJKU/GuanLan)。
 
 ## 许可
 

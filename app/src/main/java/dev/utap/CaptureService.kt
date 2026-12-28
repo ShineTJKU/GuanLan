@@ -23,7 +23,7 @@ class CaptureService : Service() {
         val clear = PendingIntent.getService(this, 2, Intent(this, CaptureService::class.java).setAction(ACTION_CLEAR), PendingIntent.FLAG_IMMUTABLE)
         val (title, subtitle, chipText) = CaptureLiveIsland.notificationText(count, totalBytes, targetLabel, starting)
         return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_utap_mark)
+            .setSmallIcon(R.drawable.ic_guanlan_mark)
             .setContentTitle(title)
             .setContentText(subtitle)
             .setContentIntent(open)

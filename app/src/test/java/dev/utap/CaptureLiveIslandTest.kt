@@ -37,7 +37,7 @@ class CaptureLiveIslandTest {
     }
 
     @Test fun hyperOsTemplateRoundTripsLabelsAndIncludesBothIslandSizes() {
-        val title = "uTap · \"浏览器\""
+        val title = "GuanLan · \"浏览器\""
         val label = "目标\\应用"
         val content = "已捕获 42 条\n1.25 MB"
         val json = CaptureLiveIsland.buildHyperOsFocusParam(title, content, "42条", label)
@@ -63,7 +63,7 @@ class CaptureLiveIslandTest {
     @Test fun notificationShowsByteGrowthWithUnchangedCount() {
         val first = CaptureLiveIsland.notificationText(42, 512, "浏览器", starting = false)
         val updated = CaptureLiveIsland.notificationText(42, 1_310_720, "浏览器", starting = false)
-        assertEquals("uTap · 浏览器", first.title)
+        assertEquals("GuanLan · 浏览器", first.title)
         assertEquals("已捕获 42 条 · 512 B", first.content)
         assertEquals("已捕获 42 条 · 1.25 MB", updated.content)
         assertEquals("42条", updated.chip)
@@ -71,7 +71,7 @@ class CaptureLiveIslandTest {
 
     @Test fun mountingHasDistinctTextBeforeTheEngineIsReady() {
         val mounting = CaptureLiveIsland.notificationText(0, 0, "", starting = true)
-        assertEquals("uTap · 网络抓包", mounting.title)
+        assertEquals("GuanLan · 网络抓包", mounting.title)
         assertEquals("正在挂载探针…", mounting.content)
         assertEquals("挂载中", mounting.chip)
     }

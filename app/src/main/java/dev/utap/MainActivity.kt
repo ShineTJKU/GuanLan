@@ -171,7 +171,7 @@ private val destinations = listOf(
 @Composable private fun BrandMark() {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.requiredSize(34.dp).clip(RoundedCornerShape(10.dp)).background(colors.primaryContainer), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.ic_utap_mark), null, Modifier.requiredSize(22.dp), tint = colors.onPrimaryContainer)
+        Icon(painterResource(R.drawable.ic_guanlan_mark), null, Modifier.requiredSize(22.dp), tint = colors.onPrimaryContainer)
     }
 }
 
@@ -532,7 +532,7 @@ private val destinations = listOf(
                 TopAppBar(
                     title = {
                         if (page == 0) TargetAppPill(state.config, targetLocked) { appPicker = true }
-                        else Text(if (page == 4) "实时改包" else "uTap", style = MaterialTheme.typography.titleLarge)
+                        else Text(if (page == 4) "实时改包" else "GuanLan", style = MaterialTheme.typography.titleLarge)
                     },
                     navigationIcon = { BrandMark() },
                     modifier = Modifier.padding(horizontal = margin - 4.dp),
