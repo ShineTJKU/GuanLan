@@ -52,8 +52,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.utap.data.RewriteManager
 import dev.utap.data.RewriteRule
 import dev.utap.data.RewriteUiState
-import dev.utap.data.UiState
 import dev.utap.data.isValidForProxy
+import dev.utap.UiState
 import java.util.UUID
 
 private fun sampleRule() = RewriteRule(
