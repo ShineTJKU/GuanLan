@@ -1,14 +1,20 @@
 # uTap
 
 <p>
-  <a href="https://github.com/zhengziyi0117/utap/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/zhengziyi0117/utap/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/zhengziyi0117/utap/releases"><img alt="Release" src="https://img.shields.io/github/v/release/zhengziyi0117/utap?label=release"></a>
+  <a href="https://github.com/ShineTJKU/utap/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ShineTJKU/utap/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/ShineTJKU/utap/releases"><img alt="Release" src="https://img.shields.io/github/v/release/ShineTJKU/utap?label=release"></a>
   <img alt="Android 9+ arm64 Root" src="https://img.shields.io/badge/Android-9%2B%20%C2%B7%20arm64%20%C2%B7%20Root-2463D4">
 </p>
 
 **Android 原生 Root eBPF 免证书 TLS 抓包工具**（uprobe + Tap）。
 
 无需安装系统 CA 证书、不占用 VPN 槽位（不与代理软件冲突）、不向目标进程注入 Frida，在手机端直接捕获应用 TLS 明文流量，完成筛选、解码、编辑重发，并支持一键联动电脑浏览器大屏分析。
+
+本仓库是 [zhengziyi0117/utap](https://github.com/zhengziyi0117/utap) 的
+二开 fork，新增 **Linux 4.19 arm64 兼容采集** 与 **实时改包（A 方案：系统 CA
++ 本地透明代理 + 规则改写）**，并已在实际设备上完成真机验证。本 fork 按
+**MIT + NO CLAUDE License (MITNC-1.0)** 发布，详见 [LICENSE](LICENSE) 与
+[NOTICE.md](NOTICE.md)。
 
 ---
 
@@ -41,6 +47,15 @@
 * **原生请求编辑重发（Replay）**：详情页顶栏一键复制 cURL / URL，或直接打开编辑重发面板修改 Method / URL / Headers / Body 发起真实请求（不隐藏 301/302 重定向），直观对比响应状态码与正文。
 * **标准 HAR 1.2 导出 & 电脑大屏协同（Web Inspector）**：支持导出标准 `.har`（兼容 Chrome DevTools / Charles / Proxyman / Reqable）与 JSON；内置零依赖本地 HTTP 服务（带 6 位随机访问口令），支持同 Wi-Fi 浏览器直连或 `adb forward` 在电脑浏览器实时三栏查包、搜索、复制 cURL 和下载 HAR。
 
+### 实时改包（A 方案，二开新增）
+* **独立「改包」页**：底部导航新增第 5 项，提供系统 CA 安装/移除、目标应用重启、改包代理启停、状态/拦截域名/计数/日志和测试请求。
+* **规则改写**：按域名（精确或 `*.example.com` 通配）、方向（请求/响应正文）配置文本查找替换规则；规则可随时启用/停用/编辑/删除。
+* **实现方式**：root 本地透明代理 + 系统 CA（zygote 挂载命名空间）+ `iptables` 按 UID 重定向 TCP 443，只对规则命中的域名做 TLS 终结与 **HTTP/1.1** 正文改写，其余 HTTPS 原样透传。
+* **限制**：需要系统 CA，不再是免证书方案；SSL Pinning 域名、IPv6、HTTP/2/QUIC/WebSocket/gRPC 正文不支持；重启手机后需重装 CA。详见
+  [图文教程](docs/REALTIME_REWRITE_TUTORIAL.md) 与 [验证记录](docs/VALIDATION.md)。
+
+![实时改包运行中](docs/images/realtime-rewrite/04-running-after-test.png)
+
 ---
 
 ## 工作原理
@@ -72,13 +87,16 @@
 ## 快速开始
 
 ### 1. 下载安装
-从 [GitHub Releases](https://github.com/zhengziyi0117/utap/releases) 下载最新 `uTap-*-arm64-release.apk` 安装到已 Root（KernelSU / Magisk / APatch）的 `arm64` Android 9+ 设备。
+从 [本 fork 的 GitHub Releases](https://github.com/ShineTJKU/utap/releases) 下载最新 `uTap-*-arm64-release.apk` 安装到已 Root（KernelSU / Magisk / APatch）的 `arm64` Android 9+ 设备。
 
 ### 2. 开始抓包
 1. 打开 **uTap**，授予 Root 与通知权限。
 2. 点击顶部应用胶囊选择目标应用，点击 **开始**。
 3. 探针就绪后（若开启自动冷重启）会自动重新打开目标应用；正常操作即可在 uTap 列表查看明文请求。
 4. 如需在电脑大屏分析，点击顶部电脑图标开启 **电脑大屏协同**，在电脑浏览器打开局域网链接或执行提示中的 `adb forward` 命令即可。
+
+> 实时改包请确认 CA 安装后已重启 uTap 与目标应用，详见
+> [docs/REALTIME_REWRITE_TUTORIAL.md](docs/REALTIME_REWRITE_TUTORIAL.md)。
 
 ---
 
@@ -89,6 +107,12 @@
 ```sh
 # 1. 可选：重新编译原生 arm64 uprobe 适配器
 native/apk-uprobes/build.sh
+
+# 1b. 可选：重新编译实时改包代理（arm64 静态二进制，随后打包进 APK）
+cd native/utap-mitm
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w' \
+  -o ../../app/src/main/jniLibs/arm64-v8a/libutapmitm.so .
+cd ../..
 
 # 2. 运行单元测试、Lint 并打包 APK
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --console=plain
@@ -107,7 +131,8 @@ adb shell am start -n dev.utap/.MainActivity
 内核低于 5.5 时，arm64 设备会自动改用随 APK 打包的 `libutapcompat.so` 兼容桥
 启动状态，并由 `libapkprobes` 通过“BPF 上报缓冲区元数据 + root 用户态从
 `/proc/<pid>/mem` 读取明文”的方式继续采集；内核 5.5+ 仍使用内置 eCapture。
-该路径只解决采集，不改变 uTap 的解析/展示逻辑，也不包含主动改写。
+该路径只解决采集，不改变 uTap 的解析/展示逻辑；主动改写由另一条
+**实时改包（A 方案）** 代理路径提供，见上文。
 细节、验证数据和限制见 [docs/LINUX_4_19_COMPAT.md](docs/LINUX_4_19_COMPAT.md)。
 
 ---
@@ -119,3 +144,14 @@ adb shell am start -n dev.utap/.MainActivity
 * 暂不支持 WebSocket 帧解码与 `CONNECT/101` 协议升级；部分 ROM 锁屏后台冻结策略可能导致熄屏期间接收暂停（本工具不修改全局 SELinux 或系统省电策略）。
 
 详细验证记录见 [docs/VALIDATION.md](docs/VALIDATION.md)，交互设计说明见 [docs/INTERACTION.md](docs/INTERACTION.md)。
+
+---
+
+## 许可证
+
+- 本二开仓库按 **MIT + NO CLAUDE License（MITNC-1.0）** 发布，许可证全文见
+  [LICENSE](LICENSE)。`NC` 指 **No Claude**：禁止条款定义的 Excluded Party
+  （Anthropic, PBC 及其关联方等）获得任何许可；其他使用者保留 MIT 风格权利。
+- 上游 `zhengziyi0117/utap` 截至 2026-12-28 没有 LICENSE 文件，GitHub
+  license 元数据为空；上游代码版权归原作者，再分发前请确认其授权。详见
+  [NOTICE.md](NOTICE.md)。

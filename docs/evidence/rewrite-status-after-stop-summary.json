@@ -1,0 +1,16 @@
+{
+  "running": false,
+  "pid": 0,
+  "startedAt": 1798450080512,
+  "port": 15001,
+  "uids": [
+    10271,
+    10276
+  ],
+  "requests": 1,
+  "rewrites": 1,
+  "interceptHosts": [
+    "example.com"
+  ],
+  "lastError": ""
+}

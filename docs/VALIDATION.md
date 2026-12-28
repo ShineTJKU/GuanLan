@@ -200,3 +200,98 @@ Bilibili 的后续 HPACK 动态表依赖、gRPC Protobuf 正文、跨事件分�
 - 用户态读缓冲存在竞态；SNI 可能缺失；依赖 root 与 `/proc/<pid>/mem` 权限。
 - 主动改写、decerter 类代理集成不在本次改动内；4.19 上尚无可直接运行的
   cgroup 重定向 + 会话密钥改写方案。
+
+## 2026-12-28 · 实时改包（A 方案）与电脑大屏协同真机验证
+
+### 实现范围
+- 新增 `native/utap-mitm`（Go）本地透明代理，随 APK 打包为
+  `libutapmitm.so`：本地 ECDSA CA、按 SNI 的 TLS 终结、HTTP/1.1 正文改写、
+  iptables owner 重定向、QUIC 阻断与完整清理。
+- 新增 `RewriteManager`（`app/src/main/java/dev/utap/data/Rewrite.kt`）与
+  `RewriteScreen`（`.../ui/RewriteScreen.kt`），底部导航新增第 5 项
+  **改包**；支持系统 CA 安装/移除、规则增删改/启停、目标应用重启、代理
+  启停、状态/日志查看和测试请求。
+- 新增 `RewriteRuleTest` 覆盖规则编解码、非法数据丢弃与有效性校验；
+  CI 新增 arm64 代理构建步骤。
+- 最终代码 commit `b0e4d84`，CI run
+  [`52264725051`](https://github.com/ShineTJKU/utap/actions/runs/52264725051)
+  通过代理构建、JUnit、lint、Debug/Release APK 打包与 artifact 上传。
+
+### 真机端到端验证
+设备：Xiaomi Mi 10 `umi`，Android 13（API 33），Linux 4.19.157 aarch64，
+Magisk 31.1。目标应用 UID 10271，uTap UID 10276（每次完整卸载重装会变化）。
+
+- 最终 CI Release APK 完整卸载后安装，`adbd` 侧确认版本 `0.7.0`；Magisk
+  对新 UID 写入 `policy=2, logging=1, notification=0`，未再出现超级用户弹窗。
+- 在 UI 中点击 **安装系统 CA** 成功：状态变为「系统 CA 已安装」，生成
+  `ca-installed.json`，`zygotes` 包含 `914`、`915`、`3289`。重启 uTap 后
+  UI 仍显示 CA 已安装。
+- 通过 UI 的 **添加示例规则（example.com）** 保存响应改写规则
+  （`Example Domain` → `uTap 实时改包成功`）；点击 **启动改包** 后 UI 显示
+  「改包代理运行中 / 运行中」与拦截域名 `example.com`。
+- 点击 **发送测试请求**，真实请求 `https://example.com/` 返回 **HTTP 200**，
+  正文 `<title>` 已变为 `uTap 实时改包成功`；UI 显示
+  **已处理 1 个请求 · 已改写 1 次**。同时代理状态文件为
+  `running=true, uids=[10271,10276], requests=1, rewrites=1,
+  interceptHosts=["example.com"], lastError=""`，`iptables -t nat -S OUTPUT`
+  包含对应 UID 的 `UTAP_MITM` 跳转。
+- 点击 **重启目标应用** 成功冷启动目标应用（进程 PID 变更、Activity 回到
+  前台）；随后点击 **停止改包**，状态回到未启动：
+  `iptables -t nat -S OUTPUT` 只剩系统 `wmsctrl_nat_OUTPUT`，无
+  `libutapmitm.so` 进程，状态文件 `running=false, pid=0`（保留累计计数）。
+- 期间在 UI 中验证了 CA 移除后可重新安装、规则编辑/删除入口、代理日志入口；
+  WebInspector 与大屏协同另见下节。
+
+截图与逐步教程见 [docs/REALTIME_REWRITE_TUTORIAL.md](REALTIME_REWRITE_TUTORIAL.md)。
+
+### 验证中发现并修复的问题
+1. **Android `/proc` 对跨 UID 隐藏**：初始用
+   `File("/proc/$pid").exists()` 判断 root 代理是否存活，app 看不到 root
+   进程，导致 UI 误判未运行。改为在 app 进程调用 `Os.kill(pid, 0)`，用
+   `EPERM`（进程存在）与 `ESRCH`（不存在）区分；commit `dc8f37c`。
+2. **app 挂载命名空间残留旧 CA bind-mount**：在 app 内移除 CA 再安装时，
+   删除合并目录后 app 所在挂载命名空间中的 `/system/etc/security/cacerts`
+   指向已删除目录，root 操作报
+   `readdirent /system/etc/security/cacerts: no such file or directory`。
+   修复方式：CA 安装/移除、代理启停、iptables 清理、目标应用重启等 root
+   操作统一通过 `nsenter -t 1 -m --` 在 init 挂载命名空间执行；代理进程
+   本身也从该命名空间启动；commit `b0e4d84`。
+3. 早期 Kotlin 编译错误（`UiState` 包名导入）由 CI run `52260533786`
+   捕获并修复；之后 run `52260817712`、`52262661751` 均通过。
+
+### 已知限制 / 未覆盖
+- 本次实际改写验证使用 `example.com` 与 uTap 自身测试请求（UID 10276 的
+  iptables owner 重定向 + 系统 CA 信任）；目标应用 UID 10271 的跳转已安装，
+  **未对目标应用线上车控业务做真实正文改写**，以避免影响真实业务。
+- 当前只拦截/改写 HTTP/1.1；HTTP/2、WebSocket、gRPC 不改写，QUIC 被阻断以
+  回退 TCP；SSL Pinning 域名会失败；不支持 IPv6 透明重定向。
+- 系统 CA 仅注入当前开机的 zygote 挂载命名空间，重启后失效；必须重启 uTap
+  与目标应用使 CA 生效；移除 CA 后旧进程仍需重启。
+- 需要 root（实测 Magisk 31.1）与设备上的 `nsenter`；非 Magisk root 方案
+  未验证。
+- CI 未配置固定 release keystore 时使用该 run 临时 debug 签名，不同 run
+  的 Release APK 签名不同，不能直接 `adb install -r` 覆盖；生产分发应配置
+  `UTAP_KEYSTORE_*` secrets。
+
+### 电脑大屏协同（Web Inspector）
+同一最终构建上验证：
+- 从抓包页顶部打开「电脑大屏协同」并点击 **开启协同**，手机端状态变为开启，
+  显示访问口令、端口 `8899` 与局域网地址。
+- 手机端启动真实抓包，12 秒抓到 117 条 / 237.0 KB 目标应用流量（随后增长到
+  151 条 / 275.1 KB）；`/api/status` 返回 `status=RUNNING`、目标
+  `com.dfmc.dfpv.sapp`、捕获库列表与统计；`/api/packets?limit=800` 返回
+  `total=127`，均为真实采集记录。
+- PC 侧执行 `adb forward tcp:8899 tcp:8899` 后：
+  - `GET /health` → `200 {"ok":true,"app":"uTap"}`；
+  - 不带口令 `GET /` → `401` 并返回「uTap 电脑协同面板」登录页；
+  - `GET /?token=...` → `200`，约 15.7 KB 的 `uTap Inspector` 页面；
+  - 带 `X-uTap-Token` 的 `/api/status`、`/api/packets` 均 `200`。
+- 使用本机 Edge 无头浏览器实际加载 `/?token=...` 并截图，页面正常渲染
+  `uTap Inspector`，表格显示 129 条实时记录；截图保存在
+  [docs/images/web-inspector/web-dashboard.png](images/web-inspector/web-dashboard.png)。
+- 测试 PC 直接访问手机局域网地址 `<phone-lan-ip>:8899` 返回连接失败（PC 与
+  手机不在可互通的局域网/存在隔离）；UI 提供的 USB `adb forward` 路线工作
+  正常。因此「局域网扫码直连」在本机网络条件下未验证，代码路径本身未报错。
+- 验证后在 UI 中关闭协同开关并移除 `adb forward`，手机端无监听中的 8899
+  服务（仅剩 TIME_WAIT 连接）；抓包也通过 UI 停止，遗留的旧版本 root helper
+  进程已清理。

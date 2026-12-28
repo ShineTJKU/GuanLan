@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-28",
+  "device": "Xiaomi Mi 10 (umi), Android 13, Linux 4.19.157, Magisk 31.1",
+  "endpoint": "http://127.0.0.1:8899 via adb forward tcp:8899 tcp:8899",
+  "health_without_token": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "app": "uTap"
+    }
+  },
+  "root_without_token": {
+    "status": 401,
+    "contains_login_title": true
+  },
+  "root_with_token": {
+    "status": 200,
+    "bytes": 15675,
+    "contains_inspector_brand": true
+  },
+  "api_status_with_token": {
+    "status": "RUNNING",
+    "elapsed": 64,
+    "targetPackage": "com.dfmc.dfpv.sapp",
+    "targetLabel": "东风奕派",
+    "packetCount": 127,
+    "totalBytes": 254253,
+    "attachedLibs": [
+      "libssl.so",
+      "base.apk!/libijkffmpeg.so",
+      "base.apk!/libssl.so"
+    ]
+  },
+  "api_packets": {
+    "total": 127,
+    "returned": 127,
+    "first_records": [
+      {
+        "method": "TLS",
+        "host": "未知目标",
+        "protocol": "TLS",
+        "status": null,
+        "bytes": 791
+      },
+      {
+        "method": "RESP",
+        "host": "未知目标",
+        "protocol": "HTTP/1.1",
+        "status": 200,
+        "bytes": 263
+      },
+      {
+        "method": "RESP",
+        "host": "未知目标",
+        "protocol": "HTTP/1.1",
+        "status": 200,
+        "bytes": 452
+      }
+    ]
+  },
+  "browser_render": "Microsoft Edge headless rendered 129 live records; screenshot docs/images/web-inspector/web-dashboard.png",
+  "lan_direct": {
+    "url": "http://<phone-lan-ip>:8899/health",
+    "result": "unreachable from test PC (curl exit code 000)"
+  },
+  "cleanup": "Web Inspector disabled in UI, adb forward removed; no listening 8899 socket observed (TIME_WAIT only)"
+}
