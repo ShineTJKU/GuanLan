@@ -1,11 +1,11 @@
-# uTap 实时改包（A 方案）图文教程
+# uTap Rewrite 实时改包（A 方案）图文教程
 
 本教程对应本仓库新增的底部导航 **「改包」** 页面，在当前测试机
 Xiaomi Mi 10（`umi`，Android 13 / API 33，Linux 4.19.157 arm64，Magisk 31.1）
 上完成过端到端验证。
 
 > 验证构建：commit `b0e4d84`（CI run
-> [`52264725051`](https://github.com/ShineTJKU/utap/actions/runs/52264725051)）。
+> [`52264725051`](https://github.com/ShineTJKU/utap-rewrite/actions/runs/52264725051)）。
 > 下文截图全部来自这台 Mi 10 上安装该 CI Release APK 后的实际操作。
 
 ## 1. 先理解它做什么、不做什么

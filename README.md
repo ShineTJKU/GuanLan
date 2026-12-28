@@ -1,8 +1,8 @@
-# uTap
+# uTap Rewrite
 
 <p>
-  <a href="https://github.com/ShineTJKU/utap/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ShineTJKU/utap/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/ShineTJKU/utap/releases"><img alt="Release" src="https://img.shields.io/github/v/release/ShineTJKU/utap?label=release"></a>
+  <a href="https://github.com/ShineTJKU/utap-rewrite/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ShineTJKU/utap-rewrite/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/ShineTJKU/utap-rewrite/releases"><img alt="Release" src="https://img.shields.io/github/v/release/ShineTJKU/utap-rewrite?label=release"></a>
   <img alt="Android 9+ arm64 Root" src="https://img.shields.io/badge/Android-9%2B%20%C2%B7%20arm64%20%C2%B7%20Root-2463D4">
 </p>
 
@@ -10,8 +10,8 @@
 
 无需安装系统 CA 证书、不占用 VPN 槽位（不与代理软件冲突）、不向目标进程注入 Frida，在手机端直接捕获应用 TLS 明文流量，完成筛选、解码、编辑重发，并支持一键联动电脑浏览器大屏分析。
 
-本仓库是 [zhengziyi0117/utap](https://github.com/zhengziyi0117/utap) 的
-二开 fork，新增 **Linux 4.19 arm64 兼容采集** 与 **实时改包（A 方案：系统 CA
+**uTap Rewrite** 是 [zhengziyi0117/utap](https://github.com/zhengziyi0117/utap) 的
+二开版（非镜像仓库），新增 **Linux 4.19 arm64 兼容采集** 与 **实时改包（A 方案：系统 CA
 + 本地透明代理 + 规则改写）**，并已在实际设备上完成真机验证。本 fork 按
 **MIT + NO CLAUDE License (MITNC-1.0)** 发布，详见 [LICENSE](LICENSE) 与
 [NOTICE.md](NOTICE.md)。
@@ -87,7 +87,7 @@
 ## 快速开始
 
 ### 1. 下载安装
-从 [本 fork 的 GitHub Releases](https://github.com/ShineTJKU/utap/releases) 下载最新 `uTap-*-arm64-release.apk` 安装到已 Root（KernelSU / Magisk / APatch）的 `arm64` Android 9+ 设备。
+从 [本 fork 的 GitHub Releases](https://github.com/ShineTJKU/utap-rewrite/releases) 下载最新 `uTap-*-arm64-release.apk` 安装到已 Root（KernelSU / Magisk / APatch）的 `arm64` Android 9+ 设备。
 
 ### 2. 开始抓包
 1. 打开 **uTap**，授予 Root 与通知权限。

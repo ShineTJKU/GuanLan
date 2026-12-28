@@ -1,7 +1,7 @@
 # 来源与许可说明
 
 本仓库是 [zhengziyi0117/utap](https://github.com/zhengziyi0117/utap) 的
-fork，发布在 [ShineTJKU/utap](https://github.com/ShineTJKU/utap)。
+fork，发布在 [ShineTJKU/utap-rewrite](https://github.com/ShineTJKU/utap-rewrite)。
 
 ## 许可
 

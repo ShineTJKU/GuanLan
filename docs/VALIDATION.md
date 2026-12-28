@@ -214,7 +214,7 @@ Bilibili 的后续 HPACK 动态表依赖、gRPC Protobuf 正文、跨事件分�
 - 新增 `RewriteRuleTest` 覆盖规则编解码、非法数据丢弃与有效性校验；
   CI 新增 arm64 代理构建步骤。
 - 最终代码 commit `b0e4d84`，CI run
-  [`52264725051`](https://github.com/ShineTJKU/utap/actions/runs/52264725051)
+  [`52264725051`](https://github.com/ShineTJKU/utap-rewrite/actions/runs/52264725051)
   通过代理构建、JUnit、lint、Debug/Release APK 打包与 artifact 上传。
 
 ### 真机端到端验证
