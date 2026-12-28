@@ -179,6 +179,14 @@ Bilibili 的后续 HPACK 动态表依赖、gRPC Protobuf 正文、跨事件分�
 - 新增 `KernelCompatTest`，覆盖 4.19/5.4/5.5/5.10/6.6/7.x 与未知版本。
 
 ### 真机验证（Xiaomi Mi 10 `umi`，Android 13，Linux 4.19.157 aarch64，Magisk 31.1）
+- CI：GitHub Actions run `52253553591`（commit `3caa7eb`）通过 native helper 构建、
+  兼容桥构建、JUnit 单测、lint、Debug/Release APK 打包与 artifact 上传。
+- 将上述 CI 产出的 Release APK 在彻底卸载旧签名版本后安装到设备，并保持
+  `binary=bundled` 默认配置：4.19 自动选中 `libutapcompat.so`，启动的进程为
+  `libutapcompat.so` 与 `libapkprobes.so`，未手动替换 helper 或指定自定义路径。
+- 自动路径下再次抓包 12 秒：界面显示 **130 条 / 388.7 KB**，包含 HTTP/1
+  `200` 响应与 HTTP/2 流；同时验证 Magisk 新 UID `10273` 策略为
+  `policy=2, logging=1, notification=0`，界面未再出现超级用户提示。
 - 原生探针成功加载并挂载系统 Conscrypt 的 SSL 入口，输出
   `APK_PROBES_READY`；目标应用 UID 10271。
 - 独立探针 12 秒抓取 373 个 TLS 事件，全部有非空明文，HTTP/1 与 HTTP/2

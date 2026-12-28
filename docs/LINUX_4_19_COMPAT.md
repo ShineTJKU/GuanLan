@@ -70,6 +70,10 @@ uTap：
 4. 早期对照：未修改的 helper 产生 127 个事件但全部 `data` 为空；根因是
    4.19 arm64 的 `bpf_probe_read` 对用户地址返回 EFAULT，而非事件通道或
    解析器问题。
+5. CI run `52253553591` 构建的 Release APK 在保持默认 `binary=bundled`
+   配置时自动选择兼容桥；安装后无需手工替换 helper，12 秒抓包显示
+   **130 条 / 388.7 KB**（HTTP/1 200、HTTP/2），Magisk 通知关闭后不再弹出
+   超级用户提示。
 
 ## 已知限制
 
