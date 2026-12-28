@@ -239,8 +239,13 @@ Magisk 31.1。目标应用 UID 10271，uTap UID 10276（每次完整卸载重装
   前台）；随后点击 **停止改包**，状态回到未启动：
   `iptables -t nat -S OUTPUT` 只剩系统 `wmsctrl_nat_OUTPUT`，无
   `libutapmitm.so` 进程，状态文件 `running=false, pid=0`（保留累计计数）。
-- 期间在 UI 中验证了 CA 移除后可重新安装、规则编辑/删除入口、代理日志入口；
-  WebInspector 与大屏协同另见下节。
+- 同一最终构建上再次验证清理与重装路径：UI「移除系统 CA」后状态变为
+  **系统 CA 未安装**；再点「安装系统 CA」恢复 **系统 CA 已安装**；重启 uTap
+  后再次启动代理并发送测试请求，仍返回 HTTP 200 且标题被改写为
+  `uTap 实时改包成功`；随后停止代理，`iptables` 与代理进程再次清理干净。
+  之后点「重启目标应用」成功将其冷启动。
+- 规则编辑对话框在早期同代码构建中打开检查过；删除按钮、代理日志弹窗未在
+  最终构建逐一操作验证。Web Inspector 与大屏协同另见下节。
 
 截图与逐步教程见 [docs/REALTIME_REWRITE_TUTORIAL.md](REALTIME_REWRITE_TUTORIAL.md)。
 
