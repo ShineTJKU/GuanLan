@@ -2,6 +2,9 @@ package dev.utap.data
 
 import android.app.Application
 import android.os.Process as AndroidProcess
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -299,8 +302,8 @@ class RewriteManager(private val app: Application, private val scope: CoroutineS
         }
         if (pid > 0) {
             rootRun("kill -INT $pid", 5)
-            repeat(35) {
-                if (!pidAlive(pid)) return@repeat
+            for (i in 0 until 35) {
+                if (!pidAlive(pid)) break
                 delay(100)
             }
             if (pidAlive(pid)) {
@@ -423,7 +426,22 @@ class RewriteManager(private val app: Application, private val scope: CoroutineS
         if (!mitmDir.exists()) mitmDir.mkdirs()
     }
 
-    private fun pidAlive(pid: Int): Boolean = pid > 0 && File("/proc/$pid").exists()
+    /**
+     * The proxy runs as root, and Android hides other-UID /proc entries from
+     * this app. kill(pid, 0) still distinguishes EPERM (process exists) from
+     * ESRCH (process is gone) across UIDs without spawning root for each poll.
+     */
+    private fun pidAlive(pid: Int): Boolean {
+        if (pid <= 0) return false
+        return try {
+            Os.kill(pid, 0)
+            true
+        } catch (e: ErrnoException) {
+            e.errno == OsConstants.EPERM || e.errno == OsConstants.EACCES
+        } catch (_: Exception) {
+            false
+        }
+    }
 
     private fun bootId(): String = runCatching {
         File("/proc/sys/kernel/random/boot_id").readText().trim()
