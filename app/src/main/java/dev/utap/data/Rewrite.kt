@@ -238,7 +238,9 @@ class RewriteManager(private val app: Application, private val scope: CoroutineS
                 val uids = listOf(appUid, AndroidProcess.myUid()).distinct()
                 rulesFile.writeText(RewriteRuleCodec.toProxyJson(_state.value.rules), Charsets.UTF_8)
                 val command = buildString {
-                    append("exec ").append(quote(binary))
+                    // Run outside the app's mount namespace: an earlier CA install
+                    // may have left a stale bind-mount over the system trust store.
+                    append("exec nsenter -t 1 -m -- ").append(quote(binary))
                     append(" --uid ").append(quote(uids.joinToString(",")))
                     append(" --port 15001")
                     append(" --rules ").append(quote(rulesFile.absolutePath))
@@ -458,7 +460,11 @@ class RewriteManager(private val app: Application, private val scope: CoroutineS
 
     private fun rootRun(command: String, timeoutSeconds: Long = 20): Pair<Int, String> {
         return try {
-            val p = ProcessBuilder("su", "-c", command).redirectErrorStream(true).start()
+            // The app namespace may contain a stale bind-mount over the system CA
+            // directory after remove/reinstall cycles. Root operations must use
+            // the init mount namespace so paths and CA copies are always normal.
+            val wrapped = "nsenter -t 1 -m -- sh -c " + quote(command)
+            val p = ProcessBuilder("su", "-c", wrapped).redirectErrorStream(true).start()
             val output = p.inputStream.bufferedReader().use { it.readText() }
             if (p.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
                 p.exitValue() to output
