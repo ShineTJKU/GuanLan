@@ -9,13 +9,13 @@ struct call { u64 ssl, buf, count; };
 struct key { u64 ssl; u32 pid, pad; };
 struct conn { u64 generation, read_seq, write_seq, started; };
 struct config { u32 uid, pid; };
-struct event { u64 time, ssl, generation, seq; u32 pid, tid, uid, direction, len, original; char comm[16]; unsigned char data[24576]; };
+struct event { u64 time, ssl, generation, seq; u32 pid, tid, uid, direction, len, original; char comm[16]; u64 buf; };
 struct { __uint(type, 1); __uint(max_entries, 4096); __type(key, u64); __type(value, struct call); } reads SEC(".maps"), writes SEC(".maps");
 struct { __uint(type, 9); __uint(max_entries, 8192); __type(key, struct key); __type(value, struct conn); } connections SEC(".maps");
 struct { __uint(type, 2); __uint(max_entries, 1); __type(key, u32); __type(value, struct config); } filter SEC(".maps");
 struct { __uint(type, 6); __uint(max_entries, 1); __type(key, u32); __type(value, struct event); } scratch SEC(".maps");
 struct { __uint(type, 4); __type(key, u32); __type(value, u32); } events SEC(".maps");
-_Static_assert(__builtin_offsetof(struct event, data) == 72, "perf header layout");
+_Static_assert(__builtin_offsetof(struct event, buf) == 72, "perf header layout");
 static void *(*lookup)(void *, const void *) = (void *)1;
 static long (*update)(void *, const void *, const void *, u64) = (void *)2;
 static long (*del)(void *, const void *) = (void *)3;
@@ -48,13 +48,11 @@ static __attribute__((always_inline)) int sni_event(struct regs *ctx, u64 name) 
     if (!e) return 0;
     struct conn *conn = connection(ssl, id);
     if (!conn) return 0;
-    long n = read_user_str(e->data, 256, (void *)name);
-    if (n <= 1 || n >= 256) return 0; // Never publish a truncated hostname.
-    u32 size = (n - 1) & 255;
     e->time = ktime(); e->ssl = ssl; e->generation = conn->generation; e->seq = 0;
-    e->pid = id >> 32; e->tid = id; e->uid = uid_gid(); e->direction = 4;
-    e->len = size; e->original = size; comm(e->comm, 16);
-    output(ctx, &events, 0xffffffffULL, e, 72 + size);
+    e->pid = id >> 32; e->tid = id; e->uid = uid_gid();
+    e->direction = 4 | (conn->started ? 2 : 0);
+    e->len = 256; e->original = 0; comm(e->comm, 16); e->buf = name;
+    output(ctx, &events, 0xffffffffULL, e, 80);
     return 0;
 }
 static __attribute__((always_inline)) int enter(struct regs *ctx, void *calls, int ex) {
@@ -66,7 +64,7 @@ static __attribute__((always_inline)) int leave(struct regs *ctx, void *calls, u
     u64 id = pid_tid(); struct call *ptr = lookup(calls, &id); if (!ptr) return 0;
     struct call c = *ptr; del(calls, &id);
     long n = (int)ctx->x[0];
-    if (c.count) { u64 count = 0; if (n != 1 || read_user(&count, 8, (void *)c.count)) return 0; n = count; }
+    if (c.count) return 0; // _ex count pointers need a user memory read
     if (n <= 0 || n > 0x7fffffff) return 0;
     u32 zero = 0; struct event *e = lookup(&scratch, &zero); if (!e) return 0;
     struct conn *conn = connection(c.ssl, id); if (!conn) return 0;
@@ -78,20 +76,13 @@ static __attribute__((always_inline)) int leave(struct regs *ctx, void *calls, u
         long remaining = n - i * 24576;
         if (remaining <= 0) break;
         u32 size = remaining > 24576 ? 24576 : remaining;
-        size &= 32767;
-        if (size > 24576) return 0;
         e->time = ktime();
-        // Report omitted plaintext explicitly. A failed copy emits one sequenced
-        // empty record with the real omitted byte count, never stale scratch bytes.
-        long failed = read_user(e->data, size, (void *)(c.buf + i * 24576));
         if (direction) e->seq = ++conn->read_seq; else e->seq = ++conn->write_seq;
         e->len = size; e->original = (i == 7) ? remaining : size;
-        if (failed) {
-            e->len = 0; e->original = remaining;
-            output(ctx, &events, 0xffffffffULL, e, 72);
-            return 0;
-        }
-        output(ctx, &events, 0xffffffffULL, e, 72 + size);
+        // Old arm64 kernels reject bpf_probe_read() on user buffers. Export
+        // only the location; the root helper copies it via /proc/<pid>/mem.
+        e->buf = c.buf + (u64)i * 24576;
+        output(ctx, &events, 0xffffffffULL, e, 80);
     }
     return 0;
 }

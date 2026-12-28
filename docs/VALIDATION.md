@@ -169,3 +169,26 @@ Bilibili 的后续 HPACK 动态表依赖、gRPC Protobuf 正文、跨事件分�
   - 抓包列表双 Tab、图片缩略图、5 色高亮/多选 Diff、AMOLED 纯黑模式与 Android 画中画（PiP）自动/手动切换；
   - 历史会话保存/回看、导入外部 `.har`（含 ProxyPin / Chrome 导出）、收藏夹与 AES 自动解密规则实测；
   - 电脑大屏协同扫码直连与网页端筛选导出 HAR / 远程重发。
+
+## 2026-12-28 · Linux 4.19 arm64 兼容采集（实验性）
+
+### 实现范围
+- 新增 `libutapcompat.so` 兼容桥与内核版本自动选择；`>= 5.5` 保持 eCapture。
+- `libapkprobes` 改为上报缓冲区元数据，由 root 用户态通过 `/proc/<pid>/mem`
+  读取明文和 SNI；不再依赖 4.19 不支持的 `bpf_probe_read_user` 语义。
+- 新增 `KernelCompatTest`，覆盖 4.19/5.4/5.5/5.10/6.6/7.x 与未知版本。
+
+### 真机验证（Xiaomi Mi 10 `umi`，Android 13，Linux 4.19.157 aarch64，Magisk 31.1）
+- 原生探针成功加载并挂载系统 Conscrypt 的 SSL 入口，输出
+  `APK_PROBES_READY`；目标应用 UID 10271。
+- 独立探针 12 秒抓取 373 个 TLS 事件，全部有非空明文，HTTP/1 与 HTTP/2
+  数据可被解析；完整样本仅保留在本地，不提交敏感正文。
+- uTap 界面显示 85 条 / 87.9 KB 真实记录，包含 HTTP/1 `200` 响应、
+  HTTP/2 流和少量 BIN 明文。未修改 helper 的对照实验 127 个事件全部为空，
+  从而定位到 4.19 arm64 用户内存 read helper 的限制。
+
+### 限制 / 未覆盖
+- `SSL_read_ex` / `SSL_write_ex` 的计数指针路径未启用（跳过而不伪造）。
+- 用户态读缓冲存在竞态；SNI 可能缺失；依赖 root 与 `/proc/<pid>/mem` 权限。
+- 主动改写、decerter 类代理集成不在本次改动内；4.19 上尚无可直接运行的
+  cgroup 重定向 + 会话密钥改写方案。

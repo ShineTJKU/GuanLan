@@ -9,6 +9,9 @@ import kotlinx.coroutines.*
 import okhttp3.*
 import okio.ByteString
 
+private fun engineLabel(binary: String): String =
+    if (binary.endsWith("/libutapcompat.so")) "uTap 4.19 兼容桥" else "eCapture v2.11.0"
+
 class RootCapture(private val context: Context) {
     @Volatile private var process: Process? = null
     private val pidFile = File(context.filesDir, "ecapture.pid")
@@ -34,10 +37,13 @@ class RootCapture(private val context: Context) {
             if(!p.waitFor(25, TimeUnit.SECONDS)) error("Root 授权超时，请在 Root 管理器中允许 uTap")
             reader.join()
             check(output.contains("uid=0")) { "未获得 Root：$output" }
-            check(output.contains("BINARY_OK")) { "eCapture 不可执行：${config.binary}" }
+            check(output.contains("BINARY_OK")) { "采集引擎不可执行：${config.binary}" }
             check(output.contains("LIBRARY_OK")) { "TLS 库不可读取：${config.library}" }
             nonCore = !output.contains("BTF_OK")
-            "Root：已授权\n内核：${output.lineSequence().drop(1).firstOrNull()}\neCapture：v2.11.0 · 可执行\nTLS 库：可读取\nBTF：${if(nonCore) "无，使用 non-CO-RE" else "可用，使用 CO-RE"}"
+            val compat = config.binary.endsWith("/libutapcompat.so")
+            val backend = if (compat) "原生 uprobe · 用户态安全读取"
+                else "BTF：${if(nonCore) "无，使用 non-CO-RE" else "可用，使用 CO-RE"}"
+            "Root：已授权\n内核：${output.lineSequence().drop(1).firstOrNull()}\n引擎：${engineLabel(config.binary)} · 可执行\nTLS 库：可读取\n$backend"
         } finally { p.destroy(); reader.cancel() }
     }
 
@@ -56,7 +62,9 @@ class RootCapture(private val context: Context) {
                 listOf("--ssl_version", sslVersion) + (if(targetUid!=null) listOf("--uid",targetUid.toString()) else emptyList()) +
                 (if(config.pid.isNotBlank()) listOf("--pid", config.pid) else emptyList())
             val command = "echo \$\$ > ${quote(pidFile.absolutePath)}; exec ${args.joinToString(" ", transform = ::quote)}"
-            onLine("启动内置 eCapture v2.11.0 · ${if(nonCore) "non-CO-RE" else "CO-RE"} · ${config.library}")
+            val compat = config.binary.endsWith("/libutapcompat.so")
+            onLine(if (compat) "启动 uTap 4.19 兼容桥 · 原生 eBPF 采集 · ${config.library}"
+                else "启动内置 eCapture v2.11.0 · ${if(nonCore) "non-CO-RE" else "CO-RE"} · ${config.library}")
             val p = try { ProcessBuilder("su", "-c", command).start() } catch(e: Exception) { keepAlive.cancel(); throw e }
             process = p
             val discardPlaintext = launch(Dispatchers.IO) { p.inputStream.use { input -> val buffer = ByteArray(8192); while(isActive && input.read(buffer) >= 0) { } } }

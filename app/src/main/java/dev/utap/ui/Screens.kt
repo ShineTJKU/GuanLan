@@ -552,7 +552,8 @@ private fun LazyListScope.packetRows(rows: List<Packet>, indented: Boolean, cont
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("高级引擎配置", style = MaterialTheme.typography.titleMedium)
-                    SmallLabel("eCapture v2.11.0 · Root")
+                    SmallLabel(if (state.config.binary.endsWith("/libutapcompat.so"))
+                        "uTap 4.19 兼容桥 · 原生 eBPF" else "eCapture v2.11.0 · Root")
                 }
                 Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                     if (expanded) "收起引擎配置" else "展开引擎配置", Modifier.requiredSize(20.dp))

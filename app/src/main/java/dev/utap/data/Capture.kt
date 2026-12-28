@@ -77,3 +77,10 @@ fun formatBytes(value: Long): String = when {
     else -> String.format(Locale.US, "%.2f MB", value / 1048576.0)
 }
 
+/** eCapture v2.11.0 only supports arm64 kernels 5.5 and newer. */
+fun kernelSupportsEcapture(release: String): Boolean {
+    val match = Regex("""^(\d+)\.(\d+)""").find(release.trim()) ?: return true
+    val major = match.groupValues[1].toIntOrNull() ?: return true
+    val minor = match.groupValues[2].toIntOrNull() ?: return true
+    return major > 5 || (major == 5 && minor >= 5)
+}

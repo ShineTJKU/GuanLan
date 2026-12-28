@@ -189,24 +189,48 @@ func readEvents(reader *perf.Reader, records chan<- tlsEvent) {
 			continue
 		}
 		b := record.RawSample
-		if len(b) < 72 {
+		if len(b) < 80 {
 			continue
 		}
 		n := int(binary.LittleEndian.Uint32(b[48:]))
-		if n < 0 || n > len(b)-72 {
+		if n < 0 || n > 24576 {
 			continue
 		}
+		remote := binary.LittleEndian.Uint64(b[72:80])
 		direction := binary.LittleEndian.Uint32(b[44:])
 		e := tlsEvent{Type: "tls", Time: binary.LittleEndian.Uint64(b), SSL: fmt.Sprintf("%x", binary.LittleEndian.Uint64(b[8:])), Generation: binary.LittleEndian.Uint64(b[16:]), Seq: binary.LittleEndian.Uint64(b[24:]), PID: binary.LittleEndian.Uint32(b[32:]), TID: binary.LittleEndian.Uint32(b[36:]), UID: binary.LittleEndian.Uint32(b[40:]), Read: direction&1 != 0, Started: direction&2 != 0, Original: binary.LittleEndian.Uint32(b[52:]), Comm: strings.TrimRight(string(b[56:72]), "\x00")}
-		if direction&4 != 0 {
-			e.Type = "sni"
-			e.Sni = string(b[72 : 72+n])
-		} else {
-			// Non-nil even for the empty payload of a failed user-memory copy.
-			e.Data = append([]byte{}, b[72:72+n]...)
+		// Android 4.19 arm64 rejects bpf_probe_read() on user pointers. This
+		// helper runs as root, so copy the target buffer from procfs instead.
+		if n > 0 && remote != 0 && n <= 24576 {
+			if data := readRemote(e.PID, remote, n); len(data) > 0 {
+				if direction&4 != 0 {
+					if end := bytes.IndexByte(data, 0); end >= 0 {
+						data = data[:end]
+					}
+					e.Type = "sni"
+					e.Sni = string(data)
+					n = 0
+				} else {
+					e.Data = data
+				}
+			}
 		}
 		records <- e
 	}
+}
+
+func readRemote(pid uint32, address uint64, size int) []byte {
+	if size <= 0 || size > 24576 {
+		return nil
+	}
+	mem, err := os.Open(fmt.Sprintf("/proc/%d/mem", pid))
+	if err != nil {
+		return nil
+	}
+	defer mem.Close()
+	data := make([]byte, size)
+	got, _ := mem.ReadAt(data, int64(address))
+	return data[:got]
 }
 
 type tlsBatch struct {

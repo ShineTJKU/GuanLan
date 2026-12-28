@@ -63,10 +63,24 @@ data class UiState(
 class CaptureController(private val app: Application) {
     private val viewModelScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val nativeBinary = File(app.applicationInfo.nativeLibraryDir, "libecapture.so").absolutePath
+    private val compatBinary = File(app.applicationInfo.nativeLibraryDir, "libutapcompat.so").absolutePath
     private val prefs = app.getSharedPreferences("utap", 0)
+    private fun defaultEngineBinary(): String =
+        if (!kernelSupportsEcapture(System.getProperty("os.version").orEmpty()) &&
+            File(compatBinary).canExecute()
+        ) compatBinary else nativeBinary
+    private fun savedEngineBinary(): String {
+        val saved = prefs.getString("binary", null)
+        return when {
+            saved == "compat" && File(compatBinary).canExecute() -> compatBinary
+            saved == null || saved == "bundled" || saved == "/data/local/tmp/ecapture" ||
+                (saved.startsWith("/data/app/") && saved.endsWith("/libecapture.so")) -> defaultEngineBinary()
+            else -> saved
+        }
+    }
     private val _state = MutableStateFlow(UiState(
         config = CaptureConfig(
-            prefs.getString("binary", null)?.takeUnless { it == "/data/local/tmp/ecapture" || it == "bundled" || (it.startsWith("/data/app/") && it.endsWith("/libecapture.so")) } ?: nativeBinary,
+            savedEngineBinary(),
             prefs.getString("library", null) ?: CaptureConfig().library,
             prefs.getString("sslVersion", null)?.takeUnless { it == "boringssl 1.1.1" } ?: "",
             prefs.getString("pid", "") ?: "",
@@ -219,7 +233,11 @@ class CaptureController(private val app: Application) {
 
     fun saveConfig(config: CaptureConfig) {
         prefs.edit {
-            putString("binary", if (config.binary == nativeBinary) "bundled" else config.binary)
+            putString("binary", when (config.binary) {
+                nativeBinary -> "bundled"
+                compatBinary -> "compat"
+                else -> config.binary
+            })
             putString("library", config.library)
             putString("sslVersion", config.sslVersion)
             putString("pid", config.pid)

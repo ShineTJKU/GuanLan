@@ -102,6 +102,16 @@ adb shell am start -n dev.utap/.MainActivity
 
 ---
 
+## Linux 4.19 arm64 实验性兼容
+
+内核低于 5.5 时，arm64 设备会自动改用随 APK 打包的 `libutapcompat.so` 兼容桥
+启动状态，并由 `libapkprobes` 通过“BPF 上报缓冲区元数据 + root 用户态从
+`/proc/<pid>/mem` 读取明文”的方式继续采集；内核 5.5+ 仍使用内置 eCapture。
+该路径只解决采集，不改变 uTap 的解析/展示逻辑，也不包含主动改写。
+细节、验证数据和限制见 [docs/LINUX_4_19_COMPAT.md](docs/LINUX_4_19_COMPAT.md)。
+
+---
+
 ## 已知边界
 
 * 仅捕获已挂载公开 SSL API（`SSL_read / SSL_write / SSL_read_ex / SSL_write_ex`）的 TLS 明文，暂不覆盖 **QUIC / HTTP/3**、静态链接/剥离符号库（如部分 Cronet / Flutter 内置栈）、Go TLS 及独立隔离 UID 进程。
