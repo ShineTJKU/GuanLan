@@ -23,3 +23,7 @@ docs/evidence/*.json
 *.log
 *.apk
 *.aab
+
+# Local remote-security test secrets / raw captures
+request.local.json
+tools/remote-security/*.jsonl
