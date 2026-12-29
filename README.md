@@ -32,6 +32,9 @@
   `GuanLan 实时改包成功`，计数 `requests=1, rewrites=1`；验证记录、截图与限制
   全部公开在 [docs/VALIDATION.md](docs/VALIDATION.md) 和
   [图文教程](docs/REALTIME_REWRITE_TUTORIAL.md)。
+- **面向远控安全测试的底层能力（实验）**：补充 Frida TLS 明文 hook、HTTP/2 请求提取
+  与请求体篡改测试工具，已在授权测试车/测试账号上验证；测试记录、限制与红框步骤见
+  [docs/REMOTE_CONTROL_SECURITY_TEST.md](docs/REMOTE_CONTROL_SECURITY_TEST.md)。
 - **继承 uTap 的完整抓包体验**：免证书 eBPF 抓包、HTTP/1.1 与 HTTP/2 重组、
   多类型解码预览、筛选、编辑重发、HAR 1.2 导出和本地工具箱继续保留。
 - **许可证清晰**：本二开仓库按 **MIT + NO CLAUDE License（MITNC-1.0）** 发布；
@@ -164,6 +167,30 @@ adb shell am start -n dev.utap/.MainActivity
 该路径只解决采集，不改变 uTap 的解析/展示逻辑；主动改写由另一条
 **实时改包（A 方案）** 代理路径提供，见上文。
 细节、验证数据和限制见 [docs/LINUX_4_19_COMPAT.md](docs/LINUX_4_19_COMPAT.md)。
+
+---
+
+## 远控安全测试（实验工具，不含在 APK UI 内）
+
+针对“远控身份认证 / 防重放 / 访问控制”测试，当前 APK 的 uTap 捕获层在 HTTP/2 与
+mTLS 场景下拿不到明文请求，原有 Replay 无法直接做字段篡改。本仓库在
+[tools/remote-security](tools/remote-security/README.md) 提供了实验性命令行工具：
+
+- **Frida TLS 明文观察**：挂系统 Conscrypt `SSL_write/SSL_read`，保留 App 自己的
+  mTLS 客户端证书；
+- **HTTP/2 请求提取**：从连接 preface 开始解 HPACK，取出 URL、请求头和请求体；
+- **等长请求体字段篡改**：示例为把 `abilityName` 从“一键寻车”改为“测试寻车”，
+  验证请求体完整性；
+- **安全边界**：仅使用“一键寻车/闪灯”这一非破坏性动作，不触及车锁/车窗/后备箱
+  等安全相关操作；原始 token、VIN、手机号等只在本地保存。
+
+手机端仅需在测试 App 的爱车页点击红框处的 **一键寻车**：
+
+![红框：点击一键寻车](docs/images/remote-security/01-tap-find-car.png)
+
+> 注意：测试网关实测要求 **mTLS 客户端证书**，电脑上仅凭 Bearer JWT 无法重放请求；
+> 这是当前 2.24 防重放测试未完成的主要技术限制。完整记录、步骤和限制见
+> [docs/REMOTE_CONTROL_SECURITY_TEST.md](docs/REMOTE_CONTROL_SECURITY_TEST.md)。
 
 ---
 
