@@ -46,10 +46,10 @@
 请求（抓包显示 `未识别 TLS 明文` / 缺少请求侧），因此本轮在仓库
 [tools/remote-security](../tools/remote-security/README.md) 下补充了可复现的实验工具：
 
-GuanLan 原生抓包在该测试链路上的实际表现（红框请求侧仅显示“未识别 TLS 明文”，
-蓝框响应侧可见 HTTP/2 JSON；原图只保留请求列表，裁掉了状态栏与 App 入口标签）：
+GuanLan 原生抓包在该测试链路上的实际表现（请求侧仅显示“未识别 TLS 明文”，响应侧
+可见 HTTP/2 JSON；仅裁掉状态栏与 App 入口标签）：
 
-![GuanLan 原生抓包：请求侧缺明文，仅响应侧 HTTP/2](images/remote-security/02-guanlan-capture-tls-unknown.png)
+![GuanLan 原生抓包](images/remote-security/02-guanlan-capture-tls-unknown.png)
 
 1. `frida_tls_capture.py`：在 Conscrypt `SSL_write/SSL_read` 层抓明文，按 SSL 连接
    分组保存；可在测试 App 上运行。

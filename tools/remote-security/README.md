@@ -10,10 +10,10 @@
 uTap 捕获层只看到加密记录或缺少请求侧，现有 Replay 无法操作。工具挂在 Conscrypt
 `SSL_write/SSL_read` 上，在 App 自己的 TLS 连接里读明文、提取请求和做字段/请求重放。
 
-GuanLan 原生抓包在实测链路上的表现（红框请求侧仅显示“未识别 TLS 明文”，蓝框响应侧
-可见 HTTP/2 JSON）：
+GuanLan 原生抓包在实测链路上的表现（请求侧仅显示“未识别 TLS 明文”，响应侧可见
+HTTP/2 JSON）：
 
-![GuanLan 原生抓包：请求侧缺明文，仅响应侧 HTTP/2](../../docs/images/remote-security/02-guanlan-capture-tls-unknown.png)
+![GuanLan 原生抓包](../../docs/images/remote-security/02-guanlan-capture-tls-unknown.png)
 
 ## 依赖
 
